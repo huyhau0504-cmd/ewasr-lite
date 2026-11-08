@@ -1,0 +1,21 @@
+# Runs executed by notebooks/kaggle_train.ipynb through tools/kaggle_run.py.
+# Each run writes /kaggle/working/runs/<name>; on 2×T4 two segmentation runs train in parallel, one per GPU.
+# To resume, add the output of the previous notebook version as input: runs with runs/<name>/last.pt continue.
+#
+# Paper runs: every model is trained from an ImageNet-initialized encoder for 100 epochs (configs/base.yaml);
+# repeat with train.seed=1,2 for the run-to-run spread.
+runs:
+  - name: e1_ewasr                # eWaSR
+    kind: seg
+    config: configs/ewasr.yaml
+    set: ["model.init_weights=null"]
+  - name: e7_ewasr_h_lite         # eWaSR-Lite
+    kind: seg
+    config: configs/ewasr_h.yaml
+    set: ["model.name=ewasr_h_lite", "model.init_weights=null"]
+  # Other variants: model.name=ewasr_h (D mixer, full MLPs), model.name=ewasr_lite (S mixer, reduced MLPs).
+  # Training on LaRS (needs the LaRS dataset as input): add "data.dataset=lars" to set.
+  # Original eWaSR recipe: "train.amp=false", "train.batch_size=16", "train.epochs=200", "train.early_stop_patience=20".
+time_limit_h: 11                 # stop safely before the 12 h session limit
+export_onnx: true
+eval_usv: false

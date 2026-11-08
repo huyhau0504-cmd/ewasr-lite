@@ -1,0 +1,33 @@
+# Môi trường
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Dữ liệu: ảnh không đưa lên git (upload lên Kaggle dạng private dataset).
+# Riêng nhãn mép nước vẽ tay được commit.
+/data/*
+!/data/usv_vn/
+/data/usv_vn/*
+!/data/usv_vn/water_edges.json
+!/data/usv_vn/skylines.json
+!/data/usv_vn/edges_auto.json
+
+# Sản phẩm sinh ra
+weights/
+exports/
+runs/
+preds/
+results/
+hailo/build/
+*.pth
+*.pt
+*.onnx
+*.har
+*.hef
+dist/
+
+
+# Toolkit MODS (clone ở commit ghim, xem tools/eval_mods.py)
+third_party/*
+!third_party/mods_evaluation.patch

@@ -1,0 +1,7 @@
+eWaSR-Lite
+
+The model, loss and MaSTr1325 data code (wars/models/, wars/losses.py, wars/data/mastr.py,
+wars/data/transforms.py, configs/mastr1325/*.txt) is adapted from:
+  - eWaSR  https://github.com/tersekmatija/eWaSR  (Apache-2.0, Copyright 2023 Teršek Matija)
+  - WaSR   https://github.com/lojzezust/WaSR       (Apache-2.0)
+The original license text is in third_party/LICENSE-eWaSR.
