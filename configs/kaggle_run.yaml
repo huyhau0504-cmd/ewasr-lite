@@ -16,6 +16,11 @@ runs:
   # Other variants: model.name=ewasr_h (D mixer, full MLPs), model.name=ewasr_lite (S mixer, reduced MLPs).
   # Training on LaRS (needs the LaRS dataset as input): add "data.dataset=lars" to set.
   # Original eWaSR recipe: "train.amp=false", "train.batch_size=16", "train.epochs=200", "train.early_stop_patience=20".
+  # Vision-language detectors on the MODS subset (needs a dataset with mods.json + sequences/ of configs/mods_vlm_subset.txt):
+  # - name: vlm_owlv2
+  #   kind: vlm
+  #   model: owlv2              # owlv2 | paligemma2 (add model_glob of the Kaggle model) | qwen25vl
+  #   data: mods                # mods | lars (LaRS validation) | images (with images_glob)
 time_limit_h: 11                 # stop safely before the 12 h session limit
 export_onnx: true
 eval_usv: false

@@ -26,7 +26,27 @@ cross-layer equalization off, compiler optimization level max).
 | eWaSR, published weights | 60.3 M | 4–5 | 23.2–28.7 | 21.8 | 92.5 | 90.3 (90.3–90.4) |
 
 Retrained on [LaRS](https://lojzezust.github.io/lars-dataset/) (rivers, lakes, seas), eWaSR again needs 8 contexts
-(14.7 FPS) while eWaSR-Lite keeps 4 (29.1 FPS). All numbers behind the paper are in [docs/data](docs/data).
+(14.7 FPS) while eWaSR-Lite keeps 4 (29.1 FPS). On two river and lake datasets used neither for training nor for model
+selection, retraining on LaRS reduces the water labelled as obstacle on ROSEBUD from 45.4% to 2.2% and raises the water
+IoU on Tampere-WaterSeg from 81.9% to 96.7%; the INT8 network on the accelerator changes these values by at most 0.1
+points. All numbers behind the paper are in [docs/data](docs/data).
+
+### Comparison with vision-language models
+
+Three detectors that find objects named in a text prompt, run without fine-tuning on an NVIDIA T4, were scored with the
+same MODS toolkit on a subset of 12 sequences (1161 frames); each box is filled as an obstacle mask
+([docs/data/vlm_mods_subset.csv](docs/data/vlm_mods_subset.csv)).
+
+| Model | Hardware | F1 | Danger-zone F1 | Time per frame |
+|---|---|---|---|---|
+| **eWaSR-Lite, INT8** | Raspberry Pi 5 + Hailo-8L | 92.9 | 87.5 | 0.044 s |
+| OWLv2, score ≥ 0.2 | T4 | 92.0 | 59.6 | 0.59 s |
+| OWLv2, score ≥ 0.3 | T4 | 81.8 | 76.6 | 0.59 s |
+| PaliGemma 2 3B | T4 | 74.6 | 67.3 | 3.0 s |
+| Qwen2.5-VL 3B | T4 | 71.2 | 49.6 | 12.9 s |
+
+The VLMs name the obstacles, which a segmentation network cannot, but they are less accurate close to the vessel and
+13 to 290 times slower; none of them can be compiled for the Hailo-8L.
 
 ## Repository layout
 
@@ -81,6 +101,21 @@ python3 pi/run.py --hef ewasr_lite_max.hef --images /path/to/frames --out result
 hailortcli benchmark -t 15 ewasr_lite_max.hef
 ```
 
+```bash
+# Vision-language detectors (GPU): boxes.json per model, then fill the boxes as masks and score on the MODS subset
+python tools/vlm_detect.py --model owlv2 --mods-root /path/to/mods --sequences-file configs/mods_vlm_subset.txt --out runs/vlm_owlv2
+D=runs MODELS="vlm_owlv2" THR=0.2 tools/score_vlm.sh
+
+# External test sets
+python tools/eval_water.py --pred-masks preds/tampere/ewasr_lite/masks --gt-root /path/to/Tampere-WaterSeg --below-row 390
+python tools/eval_rosebud.py --pred-masks preds/rosebud/ewasr_lite/masks --root /path/to/rosebud/HD
+
+# Figures: qualitative comparisons, convergence curves, comparison videos
+python tools/make_compare_figures.py --list
+python tools/make_convergence_figure.py --e1 <metrics.csv> --e7 <metrics.csv> --seeds --log-loss
+python tools/make_compare_video.py --seq <MODS sequence> --mask-dir <masks> --boxes "OWLv2=<boxes.json>:0.2" --out demo.mp4
+```
+
 `tools/eval_mods.py` clones the [MODS evaluation toolkit](https://github.com/bborja/mods_evaluation) at a pinned commit
 and applies `third_party/mods_evaluation.patch` (NumPy 2 compatibility and a machine-readable summary).
 
@@ -89,7 +124,9 @@ and applies `third_party/mods_evaluation.patch` (NumPy 2 compatibility and a mac
 The datasets are not redistributed here; download them from their authors:
 [MaSTr1325](https://www.vicos.si/resources/mastr1325/) (training),
 [MODS](https://github.com/bborja/mods_evaluation) (evaluation),
-[LaRS](https://lojzezust.github.io/lars-dataset/) (river scenes).
+[LaRS](https://lojzezust.github.io/lars-dataset/) (river scenes),
+[Tampere-WaterSeg](https://etsin.fairdata.fi/dataset/e0c6ef65-6e1e-4739-abe3-0455697df5ab) and
+[ROSEBUD](https://purr.purdue.edu/publications/4072) (external test sets).
 
 ## License and acknowledgements
 

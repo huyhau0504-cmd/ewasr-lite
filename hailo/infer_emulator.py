@@ -49,7 +49,7 @@ def main():
         if args.mods_sequences:
             items = [it for it in items if it[0] in set(args.mods_sequences)]
     else:
-        src = list_images(args.usv_root, args.split) if args.split else sorted(Path(args.images).glob("*.jpg"))
+        src = list_images(args.usv_root, args.split) if args.split else sorted(p for p in Path(args.images).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
         items = [(None, p) for p in src]
 
     out = Path(args.out)

@@ -78,7 +78,7 @@ def main():
     if args.mods:
         items = [(seq, p) for seq, p in list_mods_frames(args.mods)]
     else:
-        src = list_images(args.usv_root, args.split) if args.split else sorted(Path(args.images).glob("*.jpg"))
+        src = list_images(args.usv_root, args.split) if args.split else sorted(p for p in Path(args.images).iterdir() if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
         items = [(None, p) for p in src]
     if args.limit:
         items = items[:args.limit]

@@ -15,6 +15,9 @@ HailoRT 4.23 on Raspberry Pi 5 + Hailo-8L; input 384×512.
 | `int8_agreement_seeds.csv` | Share of pixels where the INT8 mask equals the FP32 (ONNX) mask, per model, equalization and calibration set (emulator and device). |
 | `layer_scale.csv`, `layer_scale_seeds.csv` | Mean absolute layer scale per MetaFormer block for the published eWaSR weights and three training runs. |
 | `limvals_growth.csv`, `activation_stats.csv` | Quantization ranges per layer (64 vs 1024 calibration images) and FP32 activation statistics. |
+| `vlm_mods_subset.csv` | Comparison with vision-language detectors (OWLv2, PaliGemma 2, Qwen2.5-VL) on a MODS subset of 12 sequences (`configs/mods_vlm_subset.txt`, 1161 frames), official toolkit; boxes are filled as obstacle masks (`tools/boxes_to_mods.py`). Time per frame: VLMs on an NVIDIA T4 without model loading, segmentation networks end-to-end on the Raspberry Pi 5. `gt_oracle` fills the ground-truth boxes the same way (sanity check, F1 = 100). |
+| `vlm_lars_val.csv` | The same VLMs on LaRS validation (river and sea scenes, `tools/eval_lars.py`); `filt` drops boxes covering more than half of the image or labelled water/sky/shore. |
+| `external_datasets.csv` | Datasets used neither for training nor for model selection: Tampere-WaterSeg (`tools/eval_water.py`, water labels only; `above_row_390` excludes the deck of the camera boat) and ROSEBUD (`tools/eval_rosebud.py`, seven classes merged into water / sky / obstacle). `_lars` = trained on LaRS, `_int8` = Hailo-8L emulator. |
 | `lars_val_results.csv` | LaRS validation (internal protocol, `tools/eval_lars.py`): IoU, water-to-obstacle rate, false-positive regions and instance recall, river and sea scenes. |
 
 Model codes: E1 = eWaSR (`ewasr`), E2 = eWaSR with the D mixer (`ewasr_h`), E6 = eWaSR-Lite with the S mixer
